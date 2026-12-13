@@ -14,3 +14,12 @@ A SvelteKit application being developed as a compatible replacement for
 - [ ] Existing upstream Redis data works without migration.
 - [ ] Redis writes can be read by the original server.
 - [ ] Optional KOReader document metadata supported.
+
+## Tests
+
+```sh
+pnpm test            # Compare KoSync UI with the original server.
+pnpm test:reference  # Run the same tests against two original servers.
+```
+
+See [testing](docs/testing.md) for requirements and coverage.

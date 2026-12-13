@@ -1,0 +1,100 @@
+x-reference: &reference
+  image: ${CONTRACT_REFERENCE_IMAGE:?}
+  working_dir: /app/koreader-sync-server
+  command: ["/etc/service/koreader-sync-server/run"]
+  healthcheck:
+    disable: true
+
+x-candidate: &candidate
+  image: ${CONTRACT_CANDIDATE_IMAGE:?}
+  build:
+    context: ../..
+    args:
+      PNPM_VERSION: "10.27.0"
+
+x-redis: &redis
+  image: ${CONTRACT_REDIS_IMAGE:?}
+  command: ["redis-server", "--save", "", "--appendonly", "no"]
+  healthcheck:
+    test: ["CMD", "redis-cli", "ping"]
+    interval: 1s
+    timeout: 1s
+    retries: 30
+
+services:
+  reference-redis:
+    <<: *redis
+    ports:
+      - "127.0.0.1::6379"
+      - "127.0.0.1::17200"
+      - "127.0.0.1::17201"
+
+  candidate-redis:
+    <<: *redis
+    ports:
+      - "127.0.0.1::6379"
+      - "127.0.0.1::17200"
+      - "127.0.0.1::17201"
+      - "127.0.0.1::3000"
+      - "127.0.0.1::3001"
+
+  reference:
+    <<: *reference
+    network_mode: service:reference-redis
+    environment:
+      GIN_ENV: production
+      ENABLE_USER_REGISTRATION: "true"
+    depends_on:
+      reference-redis:
+        condition: service_healthy
+
+  reference-disabled:
+    <<: *reference
+    network_mode: service:reference-redis
+    environment:
+      GIN_ENV: test
+      ENABLE_USER_REGISTRATION: "false"
+    depends_on:
+      reference-redis:
+        condition: service_healthy
+
+  upstream-reader:
+    <<: *reference
+    network_mode: service:candidate-redis
+    environment:
+      GIN_ENV: production
+      ENABLE_USER_REGISTRATION: "true"
+    depends_on:
+      candidate-redis:
+        condition: service_healthy
+
+  upstream-reader-disabled:
+    <<: *reference
+    network_mode: service:candidate-redis
+    environment:
+      GIN_ENV: test
+      ENABLE_USER_REGISTRATION: "false"
+    depends_on:
+      candidate-redis:
+        condition: service_healthy
+
+  candidate:
+    <<: *candidate
+    network_mode: service:candidate-redis
+    environment:
+      REDIS_URL: redis://127.0.0.1:6379/1
+      ENABLE_USER_REGISTRATION: "true"
+    depends_on:
+      candidate-redis:
+        condition: service_healthy
+
+  candidate-disabled:
+    <<: *candidate
+    network_mode: service:candidate-redis
+    environment:
+      PORT: "3001"
+      REDIS_URL: redis://127.0.0.1:6379/2
+      ENABLE_USER_REGISTRATION: "false"
+    depends_on:
+      candidate-redis:
+        condition: service_healthy

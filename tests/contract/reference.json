@@ -1,0 +1,10 @@
+{
+  "serverRepository": "https://github.com/koreader/koreader-sync-server.git",
+  "serverRevision": "46ef6b84a3930b3f0265efac74899f2256c158f1",
+  "ginRevision": "cb35e87fa0671fcf25e5bce5cb9487dee8b497e2",
+  "redisImage": "redis:8-alpine@sha256:71885d8cc6e42f2bc0aa2eb853bfc4be200b5108a46ac50e117ae1df0531fb80",
+  "openrestyArchive": "https://openresty.org/download/openresty-1.29.2.3.tar.gz",
+  "openrestySha256": "315e49fa4568747fec4bdada9614d2ba287e7aed4b3430d7ea25685e24cc43ff",
+  "penlightArchive": "https://raw.githubusercontent.com/rocks-moonscript-org/moonrocks-mirror/master/penlight-1.15.0-1.src.rock",
+  "penlightSha256": "ba138b8bbc916f42adb5b876c48d254114f416e8867902f8c34fea2788140973"
+}
